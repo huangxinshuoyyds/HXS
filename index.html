@@ -1,479 +1,215 @@
----
----
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>北玄宗师</title>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>北玄宗师 V5 Vision Pro</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#050505;overflow:hidden;height:100vh;font-family:"Microsoft YaHei";}
+canvas,svg{position:fixed;inset:0}
+.wrap{position:relative;z-index:20;height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center}
+.title{color:#fff;font-size:clamp(70px,10vw,140px);font-weight:900;letter-spacing:12px;text-shadow:0 0 30px rgba(255,255,255,.5);margin-bottom:40px}
+.cards{display:flex;gap:28px;}
+.parallax-layer{position:fixed;inset:-10%;pointer-events:none;opacity:.35}
+.card{
+width:280px;min-height:140px;color:#fff;cursor:pointer;
+padding:30px;border-radius:36px;position:relative;overflow:hidden;
+background:rgba(255,255,255,.08);
+backdrop-filter:blur(35px) saturate(180%) contrast(120%);
+border:1px solid rgba(255,255,255,.15);
+transition:.55s cubic-bezier(.22,1.4,.36,1);
+box-shadow:
+0 20px 60px rgba(0,0,0,.5),
+0 0 0 1px rgba(255,255,255,.08),
+0 0 40px rgba(120,180,255,.08);
 
-        html {
-            scroll-behavior: smooth;
-        }
-
-        body {
-            min-height: 200vh;
-            font-family: 'Microsoft YaHei', sans-serif;
-            overflow-x: hidden;
-            background: #0a0a1a;
-        }
-
-        /* 第一屏 */
-        .first-screen {
-            min-height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            position: relative;
-        }
-
-        /* 第二屏（底部区域） */
-        .bottom-area {
-            min-height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            position: relative;
-        }
-
-        /* 高斯模糊背景 */
-        .bg-blur {
-            position: fixed;
-            top: -20px;
-            left: -20px;
-            right: -20px;
-            bottom: -20px;
-            background: 
-                radial-gradient(circle at 30% 70%, rgba(102, 126, 234, 0.4) 0%, transparent 50%),
-                radial-gradient(circle at 70% 30%, rgba(118, 75, 162, 0.4) 0%, transparent 50%),
-                linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
-            filter: blur(20px);
-            z-index: -1;
-        }
-
-        /* 主容器 */
-        .container {
-            text-align: center;
-            z-index: 1;
-        }
-
-        /* 主标题 */
-        .main-title {
-            font-size: 5rem;
-            font-weight: bold;
-            color: #fff;
-            text-shadow: 
-                0 0 20px rgba(255, 255, 255, 0.5),
-                0 0 40px rgba(102, 126, 234, 0.5),
-                0 0 60px rgba(118, 75, 162, 0.5);
-            letter-spacing: 15px;
-            animation: glow 3s ease-in-out infinite alternate;
-        }
-
-        @keyframes glow {
-            from {
-                text-shadow: 
-                    0 0 20px rgba(255, 255, 255, 0.5),
-                    0 0 40px rgba(102, 126, 234, 0.5),
-                    0 0 60px rgba(118, 75, 162, 0.5);
-            }
-            to {
-                text-shadow: 
-                    0 0 30px rgba(255, 255, 255, 0.8),
-                    0 0 60px rgba(102, 126, 234, 0.8),
-                    0 0 80px rgba(118, 75, 162, 0.8);
-            }
-        }
-
-        /* 卡片容器 */
-        .cards {
-            display: flex;
-            gap: 25px;
-            margin-top: 60px;
-            justify-content: center;
-            flex-wrap: wrap;
-            padding: 20px;
-        }
-
-        /* 圆润卡片 - 液态玻璃效果 */
-        .card {
-            width: 200px;
-            height: 120px;
-            background: rgba(255, 255, 255, 0.08);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            border-radius: 25px;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            cursor: pointer;
-            transition: all 0.5s cubic-bezier(0.23, 1, 0.32, 1);
-            border: 1px solid rgba(255, 255, 255, 0.15);
-            position: relative;
-            overflow: hidden;
-            box-shadow: 
-                0 8px 32px rgba(0, 0, 0, 0.2),
-                inset 0 0 0 1px rgba(255, 255, 255, 0.05);
-        }
-
-        .card::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            background: linear-gradient(
-                135deg,
-                rgba(255, 255, 255, 0.1) 0%,
-                rgba(255, 255, 255, 0.05) 50%,
-                transparent 100%
-            );
-            border-radius: 25px;
-            opacity: 0;
-            transition: opacity 0.3s ease;
-        }
-
-        .card::after {
-            content: '';
-            position: absolute;
-            top: -50%;
-            left: -50%;
-            width: 200%;
-            height: 200%;
-            background: radial-gradient(
-                circle,
-                rgba(255, 255, 255, 0.1) 0%,
-                transparent 70%
-            );
-            opacity: 0;
-            transition: opacity 0.3s ease;
-            transform: scale(0);
-        }
-
-        .card:hover {
-            transform: scale(1.18);
-            background: rgba(255, 255, 255, 0.15);
-            border-color: rgba(255, 255, 255, 0.3);
-            box-shadow: 
-                0 20px 40px rgba(0, 0, 0, 0.3),
-                0 0 40px rgba(102, 126, 234, 0.3),
-                inset 0 0 20px rgba(255, 255, 255, 0.1);
-        }
-
-        .card:hover::before {
-            opacity: 1;
-        }
-
-        .card:hover::after {
-            opacity: 0.5;
-            transform: scale(1);
-            animation: liquid 2s infinite linear;
-        }
-
-        @keyframes liquid {
-            0% { transform: translateX(-30%) translateY(-30%) rotate(0deg); }
-            100% { transform: translateX(-30%) translateY(-30%) rotate(360deg); }
-        }
-
-        .card span {
-            color: #fff;
-            font-size: 1.3rem;
-            font-weight: 500;
-            letter-spacing: 2px;
-            z-index: 1;
-        }
-
-        /* 关于我卡片 - 并排三个字 */
-        .card.expanded {
-            width: 320px;
-            height: 140px;
-            background: rgba(255, 255, 255, 0.15);
-            backdrop-filter: blur(15px);
-            flex-direction: column;
-            gap: 15px;
-        }
-
-        .contact-info {
-            opacity: 0;
-            transform: translateY(10px);
-            transition: all 0.4s ease 0.1s;
-            color: rgba(255, 255, 255, 0.9);
-            font-size: 0.95rem;
-            line-height: 1.8;
-        }
-
-        .card.expanded .contact-info {
-            opacity: 1;
-            transform: translateY(0);
-        }
-
-        /* 特大再见卡片 */
-        .goodbye-overlay {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            z-index: 9999;
-            pointer-events: none;
-            opacity: 0;
-            transition: opacity 0.8s ease;
-        }
-
-        .goodbye-overlay.active {
-            opacity: 1;
-            pointer-events: auto;
-        }
-
-        .goodbye-card {
-            font-size: 15vw;
-            font-weight: bold;
-            color: rgba(255, 255, 255, 0.95);
-            text-shadow: 
-                0 0 40px rgba(255, 255, 255, 0.5),
-                0 0 80px rgba(102, 126, 234, 0.7),
-                0 0 120px rgba(118, 75, 162, 0.7);
-            transform: scale(0.5) rotate(-180deg);
-            transition: all 1.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-            letter-spacing: 20px;
-            text-align: center;
-        }
-
-        .goodbye-overlay.active .goodbye-card {
-            transform: scale(1) rotate(0deg);
-        }
-
-        .goodbye-overlay.hiding .goodbye-card {
-            transform: scale(0.5) rotate(180deg);
-            opacity: 0;
-        }
-
-        /* 装饰粒子 */
-        .particles {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            pointer-events: none;
-            z-index: 0;
-        }
-
-        .particle {
-            position: absolute;
-            width: 4px;
-            height: 4px;
-            background: rgba(255, 255, 255, 0.6);
-            border-radius: 50%;
-            animation: float 15s infinite;
-        }
-
-        @keyframes float {
-            0%, 100% {
-                transform: translateY(100vh) rotate(0deg);
-                opacity: 0;
-            }
-            10% { opacity: 1; }
-            90% { opacity: 1; }
-            100% {
-                transform: translateY(-100vh) rotate(720deg);
-                opacity: 0;
-            }
-        }
-
-        /* 滚动提示 */
-        .scroll-hint {
-            position: fixed;
-            bottom: 30px;
-            left: 50%;
-            transform: translateX(-50%);
-            color: rgba(255, 255, 255, 0.5);
-            font-size: 0.9rem;
-            animation: bounce 2s infinite;
-            z-index: 10;
-        }
-
-        @keyframes bounce {
-            0%, 20%, 50%, 80%, 100% { transform: translateX(-50%) translateY(0); }
-            40% { transform: translateX(-50%) translateY(-10px); }
-            60% { transform: translateX(-50%) translateY(-5px); }
-        }
-
-        /* 底部提示 */
-        .bottom-hint {
-            position: absolute;
-            bottom: 30px;
-            left: 50%;
-            transform: translateX(-50%);
-            color: rgba(255, 255, 255, 0.5);
-            font-size: 0.9rem;
-            z-index: 10;
-        }
-    </style>
+}
+.card.active{width:420px;transform:scale(1.05)}
+.card::after{
+content:"";
+position:absolute;
+inset:-1px;
+border-radius:inherit;
+background:linear-gradient(135deg,
+rgba(255,0,80,.12),
+transparent 20%,
+rgba(0,255,255,.12) 80%,
+transparent);
+mix-blend-mode:screen;
+pointer-events:none;
+}
+.card .scan{
+position:absolute;
+top:0;left:-150%;
+width:60%;height:100%;
+background:linear-gradient(90deg,transparent,rgba(255,255,255,.18),transparent);
+transform:skewX(-20deg);
+pointer-events:none;
+}
+.card:hover .scan{
+left:180%;
+transition:1.2s;
+}
+.card::before{
+content:"";position:absolute;inset:-50%;
+background:radial-gradient(circle at var(--mx,50%) var(--my,50%),rgba(255,255,255,.35),transparent 25%);
+filter:blur(25px);
+}
+.content{max-height:0;opacity:0;overflow:hidden;transition:.4s}
+.card.active .content{max-height:250px;opacity:1;margin-top:20px}
+.fps{position:fixed;top:10px;right:10px;color:#fff;background:rgba(0,0,0,.4);padding:8px 12px;border-radius:12px;z-index:99}
+.btn{padding:8px 12px;border:none;border-radius:10px;background:rgba(255,255,255,.15);color:#fff}
+</style>
 </head>
 <body>
-    <div class="bg-blur"></div>
-    
-    <div class="particles" id="particles"></div>
-    
-    <!-- 特大再见卡片 -->
-    <div class="goodbye-overlay" id="goodbyeOverlay">
-        <div class="goodbye-card">再见</div>
-    </div>
-    
-    <!-- 第一屏 -->
-    <div class="first-screen">
-        <div class="container">
-            <h1 class="main-title">北玄宗师</h1>
-            
-            <div class="cards">
-                <div class="card" id="aboutCard">
-                    <span>关于我</span>
-                    <div class="contact-info">
-                        微信：hxs20120503<br>
-                        QQ：2142388268
-                    </div>
-                </div>
-                <div class="card" onclick="window.open('https://space.bilibili.com/3546766624426592', '_blank')">
-                    <span>我的主页</span>
-                </div>
-                <div class="card">
-                    <span>(*^▽^*)</span>
-                </div>
-            </div>
-        </div>
-        
-        <div class="scroll-hint">↓ 向下滚动到底部 ↓</div>
-    </div>
 
-    <!-- 第二屏（底部区域） -->
-    <div class="bottom-area">
-        <div class="bottom-hint">↑ 向上滚动返回顶部 ↑</div>
-    </div>
 
-    <script>
-        // 创建浮动粒子
-        const particlesContainer = document.getElementById('particles');
-        for (let i = 0; i < 50; i++) {
-            const particle = document.createElement('div');
-            particle.className = 'particle';
-            particle.style.left = Math.random() * 100 + '%';
-            particle.style.animationDelay = Math.random() * 15 + 's';
-            particle.style.animationDuration = (Math.random() * 10 + 10) + 's';
-            particlesContainer.appendChild(particle);
-        }
 
-        // 关于我卡片
-        const aboutCard = document.getElementById('aboutCard');
-        aboutCard.addEventListener('click', function(e) {
-            e.stopPropagation();
-            this.classList.toggle('expanded');
-        });
+<canvas id="bg"></canvas>
+<canvas id="city"></canvas><canvas id="fx"></canvas>
 
-        document.addEventListener('click', function(e) {
-            if (!aboutCard.contains(e.target)) {
-                aboutCard.classList.remove('expanded');
-            }
-        });
+<div class="fps" id="fps">FPS</div>
 
-        // 滚动检测和再见卡片控制
-        const goodbyeOverlay = document.getElementById('goodbyeOverlay');
-        let isAtBottom = false;
-        let lastScrollY = window.scrollY;
-        let isGoodbyeVisible = false;
-        let wheelTimeout = null;
+<div class="wrap">
+<div class="title">北玄宗师</div>
 
-        // 检测是否在底部
-        function checkIfAtBottom() {
-            const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
-            const scrollHeight = document.documentElement.scrollHeight;
-            const clientHeight = document.documentElement.clientHeight;
-            
-            return scrollTop + clientHeight >= scrollHeight - 10; // 距离底部10px内算作底部
-        }
+<div class="cards">
 
-        // 检测是否在顶部
-        function checkIfAtTop() {
-            const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
-            return scrollTop <= 10; // 距离顶部10px内算作顶部
-        }
+<div class="card" id="info">
+<div class="scan"></div><h2>我的信息</h2>
+<div class="content">
+QQ：2142388268<br><br>
+<button class="btn" onclick="copyText(event,'2142388268')">复制QQ</button><br><br>
+微信：zxcvlu12<br><br>
+<button class="btn" onclick="copyText(event,'zxcvlu12')">复制微信</button>
+</div>
+</div>
 
-        // 滚轮事件监听 - 修复到底部后向下滚动显示再见卡片
-        window.addEventListener('wheel', function(e) {
-            const atBottomNow = checkIfAtBottom();
-            const atTopNow = checkIfAtTop();
-            
-            // 清除之前的超时
-            clearTimeout(wheelTimeout);
-            
-            // 如果在底部且向下滚动，显示再见卡片
-            if (atBottomNow && e.deltaY > 0) {
-                if (!isGoodbyeVisible) {
-                    goodbyeOverlay.classList.remove('hiding');
-                    goodbyeOverlay.classList.add('active');
-                    isGoodbyeVisible = true;
-                }
-            }
-            // 如果在顶部且向上滚动，隐藏再见卡片
-            else if (atTopNow && e.deltaY < 0 && isGoodbyeVisible) {
-                goodbyeOverlay.classList.add('hiding');
-                goodbyeOverlay.classList.remove('active');
-                isGoodbyeVisible = false;
-            }
-            // 其他情况，延迟隐藏再见卡片
-            else {
-                wheelTimeout = setTimeout(() => {
-                    if (isGoodbyeVisible) {
-                        goodbyeOverlay.classList.add('hiding');
-                        goodbyeOverlay.classList.remove('active');
-                        isGoodbyeVisible = false;
-                    }
-                }, 500);
-            }
-            
-            lastScrollY = window.scrollY;
-        }, { passive: true });
+<div class="card" id="home">
+<div class="scan"></div><h2>个人主页</h2>
+<div class="content">
+点击进入B站主页
+</div>
+</div>
 
-        // 触摸设备支持
-        let touchStartY = 0;
-        window.addEventListener('touchstart', function(e) {
-            touchStartY = e.touches[0].clientY;
-        });
+<div class="card" id="fun">
+<div class="scan"></div><h2>(*^▽^*)</h2>
+<div class="content">
+114514
+</div>
+</div>
 
-        window.addEventListener('touchend', function(e) {
-            const touchEndY = e.changedTouches[0].clientY;
-            const atBottomNow = checkIfAtBottom();
-            const atTopNow = checkIfAtTop();
-            
-            // 向下滑动（手指向上）且在底部
-            if (atBottomNow && touchStartY - touchEndY > 50) {
-                if (!isGoodbyeVisible) {
-                    goodbyeOverlay.classList.remove('hiding');
-                    goodbyeOverlay.classList.add('active');
-                    isGoodbyeVisible = true;
-                }
-            }
-            // 向上滑动（手指向下）且在顶部
-            else if (atTopNow && touchEndY - touchStartY > 50 && isGoodbyeVisible) {
-                goodbyeOverlay.classList.add('hiding');
-                goodbyeOverlay.classList.remove('active');
-                isGoodbyeVisible = false;
-            }
-        });
+</div>
+</div>
 
-        // 初始化检测
-        isAtBottom = checkIfAtBottom();
-        lastScrollY = window.scrollY;
-    </script>
+<script>
+function copyText(e,t){e.stopPropagation();navigator.clipboard.writeText(t)}
+
+const bg=document.getElementById('bg'),city=document.getElementById('city'),fx=document.getElementById('fx');
+const b=bg.getContext('2d'),c=city.getContext('2d'),f=fx.getContext('2d');
+
+function resize(){bg.width=fx.width=city.width=innerWidth;bg.height=fx.height=city.height=innerHeight}
+resize();onresize=resize;
+
+let fps=document.getElementById('fps');
+let frameCount=0,last=performance.now();
+let mx=innerWidth/2,my=innerHeight/2;
+
+const rain=Array.from({length:35},()=>({x:Math.random()*innerWidth,y:Math.random()*innerHeight,s:1+Math.random()*2}));
+const dust=Array.from({length:120},()=>({x:Math.random()*innerWidth,y:Math.random()*innerHeight,z:1+Math.random()*3}));
+const ripple=[];
+
+addEventListener('mousemove',e=>{
+mx=e.clientX;my=e.clientY;
+ripple.push({x:mx,y:my,r:1,a:.12});
+});
+
+document.querySelectorAll('.card').forEach(card=>{
+card.onmousemove=e=>{
+const r=card.getBoundingClientRect();
+card.style.setProperty('--mx',((e.clientX-r.left)/r.width*100)+'%');
+card.style.setProperty('--my',((e.clientY-r.top)/r.height*100)+'%');
+};
+card.onclick=()=>{
+if(card.id==='home'){
+location.href='https://space.bilibili.com/3546766624426592';
+return;
+}
+document.querySelectorAll('.card').forEach(c=>{if(c!==card)c.classList.remove('active')});
+card.classList.toggle('active');
+};
+});
+
+function loop(){
+requestAnimationFrame(loop);
+
+frameCount++;
+let now=performance.now();
+if(now-last>1000){
+fps.textContent='FPS '+frameCount;
+frameCount=0;
+last=now;
+}
+
+b.clearRect(0,0,innerWidth,innerHeight);
+
+let g=b.createLinearGradient(0,0,innerWidth,innerHeight);
+g.addColorStop(0,'rgba(0,180,255,.12)');
+g.addColorStop(1,'rgba(180,0,255,.12)');
+b.fillStyle=g;
+b.fillRect(0,0,innerWidth,innerHeight);
+
+for(const p of dust){
+p.x+=0.05*p.z;
+p.x+=(mx-innerWidth/2)*0.00002*p.z;
+if(p.x>innerWidth)p.x=0;
+b.beginPath();
+b.arc(p.x,p.y,p.z,0,7);
+b.fillStyle='rgba(255,255,255,.22)';
+b.fill();
+}
+
+b.strokeStyle='rgba(255,255,255,.08)';
+for(const r of rain){
+b.beginPath();
+b.moveTo(r.x,r.y);
+b.lineTo(r.x,r.y+8);
+b.stroke();
+r.y+=r.s;
+if(r.y>innerHeight){r.y=-10;r.x=Math.random()*innerWidth}
+}
+
+
+// city reflection layer
+c.clearRect(0,0,innerWidth,innerHeight);
+for(let i=0;i<25;i++){
+let x=i*(innerWidth/24);
+let h=100+Math.sin(i)*120;
+c.fillStyle='rgba(255,255,255,.03)';
+c.fillRect(x,innerHeight-h,40,h);
+}
+c.strokeStyle='rgba(120,180,255,.05)';
+for(let i=0;i<40;i++){
+c.beginPath();
+c.moveTo(0,i*25+(mx-innerWidth/2)*0.01);
+c.lineTo(innerWidth,i*25);
+c.stroke();
+}
+
+f.clearRect(0,0,innerWidth,innerHeight);
+for(let i=ripple.length-1;i>=0;i--){
+let r=ripple[i];
+f.beginPath();
+f.arc(r.x,r.y,r.r,0,7);
+f.strokeStyle=`rgba(255,255,255,${r.a})`;
+f.stroke();
+r.r+=4;
+r.a-=0.004;
+if(r.a<=0)ripple.splice(i,1);
+}
+}
+loop();
+</script>
 </body>
 </html>
